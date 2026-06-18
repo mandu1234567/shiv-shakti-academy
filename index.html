@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shiv Shakti Shooting Academy</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --gunmetal: #1a1a2e;
+      --deep-navy: #16213e;
+      --cream: #f5f0e8;
+      --off-white: #faf7f2;
+      --brass: #c9a84c;
+      --brass-light: #e8c96a;
+      --dark-red: #8b1a1a;
+      --red: #c0392b;
+      --steel: #4a5568;
+      --steel-light: #718096;
+      --charcoal: #2d3748;
+      --smoke: #e2ddd5;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--off-white);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ─── LOADER ─────────────────────────────────────────────────────────── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #loader-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .crosshair-wrap {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #crosshair {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      transform: translate(-50%, -50%);
+      transition: left 0.05s linear, top 0.05s linear;
+    }
+
+    #crosshair svg { width: 100%; height: 100%; animation: crosshair-pulse 1.2s ease-in-out infinite; }
+
+    @keyframes crosshair-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.7; transform: scale(1.08); }
+    }
+
+    .loader-center {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .target-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      position: relative;
+      margin: 0 auto 24px;
+      animation: target-breathe 2s ease-in-out infinite;
+    }
+
+    @keyframes target-breathe {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.04); }
+    }
+
+    .target-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid;
+    }
+    .ring-1 { border-color: #ff2200; inset: 0; }
+    .ring-2 { border-color: #ff6600; inset: 14px; }
+    .ring-3 { border-color: #ffaa00; inset: 28px; }
+    .ring-4 { border-color: #ffdd00; inset: 42px; }
+    .ring-5 { border-color: #ffffff; inset: 56px; }
+    .ring-6 { border-color: #aaaaaa; inset: 70px; }
+    .ring-center {
+      position: absolute;
+      inset: 82px;
+      background: #ff2200;
+      border-radius: 50%;
+      box-shadow: 0 0 20px #ff2200, 0 0 40px #ff220088;
+    }
+
+    .loader-label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .loader-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .loader-title span { color: #c9a84c; }
+
+    .loader-bar-wrap {
+      width: 220px;
+      height: 2px;
+      background: #222;
+      margin: 20px auto 0;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c9a84c, #fff);
+      transition: width 0.1s linear;
+    }
+
+    .loader-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #c9a84c;
+      margin-top: 8px;
+    }
+
+    /* Muzzle flash overlay */
+    #muzzle-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, #fff9e0 0%, #ffcc00 30%, #ff6600 60%, transparent 80%);
+    }
+
+    /* Glass crack SVG overlay */
+    #crack-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    #crack-overlay svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Blood/shatter red pulse */
+    #shatter-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: #8b1a1a;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ─── NAVBAR ─────────────────────────────────────────────────────────── */
+    #main-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(250, 247, 242, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+      padding: 0 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--gunmetal);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.1;
+      color: var(--gunmetal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-logo-text span { color: var(--brass); }
+    .nav-logo-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: var(--steel-light);
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--steel);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--brass);
+      transition: width 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--gunmetal); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--gunmetal) !important;
+      color: var(--brass) !important;
+      padding: 8px 20px !important;
+      border-radius: 4px;
+      font-size: 13px !important;
+    }
+
+    .nav-cta::after { display: none; }
+    .nav-cta:hover { background: var(--brass) !important; color: #fff !important; }
+
+    /* ─── HERO ───────────────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      background: var(--gunmetal);
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 70px;
+    }
+
+    .hero-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-bg-radial {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(139,26,26,0.15) 0%, transparent 70%);
+    }
+
+    .hero-ammo-strip {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--dark-red), var(--brass), var(--dark-red));
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--brass);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: var(--brass);
+    }
+
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 6vw, 88px);
+      font-weight: 900;
+      line-height: 0.9;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 28px;
+    }
+
+    .hero-h1 .accent { color: var(--brass); display: block; }
+    .hero-h1 .stroke {
+      -webkit-text-stroke: 1px rgba(255,255,255,0.25);
+      color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.55);
+      max-width: 440px;
+      margin-bottom: 40px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-custom {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--brass);
+      color: var(--gunmetal);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary-custom:hover {
+      background: var(--brass-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+    }
+
+    .btn-ghost-custom {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 14px 32px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-ghost-custom:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+
+    /* Hero stats */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 50px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat-item {}
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--brass);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Hero visual right */
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .target-3d-wrap {
+      position: relative;
+      width: 360px;
+      height: 360px;
+    }
+
+    .target-3d-wrap canvas {
+      border-radius: 50%;
+    }
+
+    .target-badge {
+      position: absolute;
+      bottom: -20px;
+      right: -10px;
+      background: var(--brass);
+      color: var(--gunmetal);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 2px;
+    }
+
+    /* ─── SECTION SHARED ─────────────────────────────────────────────────── */
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      color: var(--brass);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--brass);
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 56px);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--gunmetal);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+    }
+
+    .section-title span { color: var(--brass); }
+
+    /* ─── ABOUT / INTRO ──────────────────────────────────────────────────── */
+    #about {
+      padding: 120px 0;
+      background: var(--off-white);
+    }
+
+    .about-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-text .section-desc {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--steel);
+      margin-top: 24px;
+    }
+
+    .about-pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .pillar-card {
+      background: var(--cream);
+      border: 1px solid var(--smoke);
+      border-radius: 6px;
+      padding: 20px;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--brass);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.25s;
+    }
+
+    .pillar-card:hover { border-color: var(--brass); transform: translateY(-3px); }
+    .pillar-card:hover::before { transform: scaleY(1); }
+
+    .pillar-icon { font-size: 24px; margin-bottom: 10px; }
+    .pillar-label {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gunmetal);
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .academy-img-frame {
+      background: var(--gunmetal);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .academy-img-inner {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(201,168,76,0.15) 0%, transparent 60%),
+        linear-gradient(135deg, var(--gunmetal) 0%, var(--deep-navy) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .academy-emblem {
+      width: 140px;
+      height: 140px;
+    }
+
+    .img-caption {
+      position: absolute;
+      bottom: 20px; left: 20px;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      padding: 6px 12px;
+      border-radius: 2px;
+    }
+
+    /* ─── WEAPONS ────────────────────────────────────────────────────────── */
+    #weapons {
+      padding: 120px 0;
+      background: var(--gunmetal);
+      position: relative;
+    }
+
+    #weapons::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .weapons-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .weapons-header {
+      text-align: center;
+      margin-bottom: 70px;
+    }
+
+    .weapons-header .section-title { color: #fff; }
+    .weapons-header .section-desc {
+      color: rgba(255,255,255,0.45);
+      max-width: 500px;
+      margin: 16px auto 0;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .weapons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .weapon-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .weapon-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--brass), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .weapon-card:hover {
+      background: rgba(201,168,76,0.06);
+      border-color: rgba(201,168,76,0.25);
+      transform: translateY(-4px);
+    }
+
+    .weapon-card:hover::after { opacity: 1; }
+
+    .weapon-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: rgba(201,168,76,0.4);
+      margin-bottom: 24px;
+    }
+
+    .weapon-icon-wrap {
+      width: 80px;
+      height: 80px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 24px;
+    }
+
+    .weapon-name {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .weapon-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 28px;
+    }
+
+    .weapon-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--brass);
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 4px 10px;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ─── COACH ──────────────────────────────────────────────────────────── */
+    #coach {
+      padding: 120px 0;
+      background: var(--cream);
+    }
+
+    .coach-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .coach-card {
+      background: var(--gunmetal);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+    }
+
+    .coach-left {
+      background: linear-gradient(180deg, var(--dark-red) 0%, var(--gunmetal) 100%);
+      padding: 60px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .coach-left::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(201,168,76,0.08), transparent 60%);
+    }
+
+    .coach-avatar {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 3px solid var(--brass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .coach-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.05em;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .coach-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: var(--brass);
+      text-transform: uppercase;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .coach-right {
+      padding: 60px 50px;
+    }
+
+    .coach-right .section-eyebrow { margin-bottom: 8px; }
+    .coach-right .section-title { color: #fff; margin-bottom: 20px; font-size: 40px; }
+    .coach-bio {
+      font-size: 15px;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 36px;
+    }
+
+    .coach-credentials {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .cred-item {
+      border-left: 2px solid var(--brass);
+      padding-left: 16px;
+    }
+
+    .cred-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--brass);
+      line-height: 1;
+    }
+
+    .cred-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ─── MAP ────────────────────────────────────────────────────────────── */
+    #location {
+      padding: 120px 0;
+      background: var(--off-white);
+    }
+
+    .location-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .location-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .location-info {}
+
+    .info-block {
+      background: var(--cream);
+      border: 1px solid var(--smoke);
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all 0.2s;
+    }
+
+    .info-block:hover {
+      border-color: var(--brass);
+      transform: translateX(4px);
+    }
+
+    .info-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gunmetal);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brass);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .info-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--steel-light);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gunmetal);
+      line-height: 1.4;
+    }
+
+    .map-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--smoke);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      height: 420px;
+    }
+
+    .map-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ─── PROGRAMS / CTA ─────────────────────────────────────────────────── */
+    #programs {
+      padding: 120px 0;
+      background: var(--gunmetal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #programs::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(139,26,26,0.2), transparent),
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(201,168,76,0.06), transparent);
+    }
+
+    .programs-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .programs-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .programs-header .section-title { color: #fff; }
+    .programs-header .section-desc {
+      color: rgba(255,255,255,0.45);
+      max-width: 480px;
+      margin: 16px auto 0;
+      font-size: 15px;
+    }
+
+    .programs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .program-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 40px 32px;
+      text-align: center;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .program-card.featured {
+      background: rgba(201,168,76,0.08);
+      border-color: rgba(201,168,76,0.35);
+    }
+
+    .program-card.featured::before {
+      content: 'RECOMMENDED';
+      position: absolute;
+      top: 16px; right: -30px;
+      background: var(--brass);
+      color: var(--gunmetal);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      padding: 4px 40px;
+      transform: rotate(45deg);
+    }
+
+    .program-card:hover {
+      border-color: rgba(201,168,76,0.3);
+      transform: translateY(-6px);
+    }
+
+    .prog-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+
+    .prog-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .prog-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .prog-features {
+      list-style: none;
+      text-align: left;
+    }
+
+    .prog-features li {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.05em;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prog-features li::before {
+      content: '›';
+      color: var(--brass);
+      font-size: 16px;
+    }
+
+    /* ─── CTA STRIP ──────────────────────────────────────────────────────── */
+    #cta {
+      background: var(--brass);
+      padding: 80px 0;
+    }
+
+    .cta-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .cta-text {}
+
+    .cta-headline {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--gunmetal);
+      line-height: 1;
+    }
+
+    .cta-sub {
+      font-size: 15px;
+      color: rgba(26,26,46,0.65);
+      margin-top: 8px;
+    }
+
+    .cta-btn {
+      background: var(--gunmetal);
+      color: var(--brass);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 16px 40px;
+      border-radius: 3px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+
+    .cta-btn:hover {
+      background: #000;
+      color: var(--brass);
+      transform: translateY(-2px);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────────────── */
+    footer {
+      background: var(--deep-navy);
+      padding: 60px 0 30px;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 60px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 30px;
+    }
+
+    .footer-brand {}
+
+    .footer-logo-text {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .footer-logo-text span { color: var(--brass); }
+
+    .footer-tagline {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 20px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 16px;
+    }
+
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--brass); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .footer-copy {}
+    .footer-legal { color: rgba(255,255,255,0.2); }
+
+    /* ─── SCROLL ANIMATIONS ──────────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── MOBILE ─────────────────────────────────────────────────────────── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--gunmetal);
+      transition: all 0.3s;
+    }
+
+    @media (max-width: 991px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .hero-content { grid-template-columns: 1fr; gap: 40px; }
+      .hero-visual { order: -1; }
+      .target-3d-wrap { width: 240px; height: 240px; }
+
+      .about-inner { grid-template-columns: 1fr; gap: 40px; }
+      .weapons-grid { grid-template-columns: 1fr; }
+      .coach-card { grid-template-columns: 1fr; }
+      .coach-right .section-title { font-size: 28px; }
+      .coach-credentials { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .location-grid { grid-template-columns: 1fr; }
+      .programs-grid { grid-template-columns: 1fr; }
+      .cta-inner { flex-direction: column; text-align: center; }
+      .footer-top { grid-template-columns: 1fr; gap: 30px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─────────────────────── LOADER ─────────────────────────────────────── -->
+<div id="shatter-bg"></div>
+
+<div id="loader">
+  <canvas id="loader-canvas"></canvas>
+
+  <div class="crosshair-wrap">
+    <div id="crosshair">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer ring -->
+        <circle cx="40" cy="40" r="38" stroke="#c9a84c" stroke-width="1" stroke-dasharray="4 4"/>
+        <!-- Inner ring -->
+        <circle cx="40" cy="40" r="18" stroke="#c9a84c" stroke-width="1.5"/>
+        <!-- Center dot -->
+        <circle cx="40" cy="40" r="3" fill="#ff2200"/>
+        <!-- H lines -->
+        <line x1="0" y1="40" x2="18" y2="40" stroke="#c9a84c" stroke-width="1.5"/>
+        <line x1="62" y1="40" x2="80" y2="40" stroke="#c9a84c" stroke-width="1.5"/>
+        <!-- V lines -->
+        <line x1="40" y1="0" x2="40" y2="18" stroke="#c9a84c" stroke-width="1.5"/>
+        <line x1="40" y1="62" x2="40" y2="80" stroke="#c9a84c" stroke-width="1.5"/>
+        <!-- Corner ticks -->
+        <line x1="8" y1="8" x2="14" y2="14" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+        <line x1="72" y1="8" x2="66" y2="14" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+        <line x1="8" y1="72" x2="14" y2="66" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+        <line x1="72" y1="72" x2="66" y2="66" stroke="#c9a84c" stroke-width="1" opacity="0.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="loader-center">
+    <div class="target-circle" id="loader-target">
+      <div class="target-ring ring-1"></div>
+      <div class="target-ring ring-2"></div>
+      <div class="target-ring ring-3"></div>
+      <div class="target-ring ring-4"></div>
+      <div class="target-ring ring-5"></div>
+      <div class="target-ring ring-6"></div>
+      <div class="ring-center"></div>
+    </div>
+    <div class="loader-label">Initializing Range</div>
+    <div class="loader-title">Shiv <span>Shakti</span></div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+</div>
+
+<!-- Muzzle flash -->
+<div id="muzzle-flash"></div>
+
+<!-- Crack overlay -->
+<div id="crack-overlay">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Main impact radial cracks from center -->
+    <circle cx="720" cy="450" r="12" fill="#ff4400" opacity="0.9" id="crack-center"/>
+    <circle cx="720" cy="450" r="6" fill="#fff" opacity="0.95"/>
+    <!-- Crack lines -->
+    <g id="cracks" stroke="#ff6600" stroke-width="2" fill="none" filter="url(#glow)" opacity="0">
+      <path d="M720,450 L820,320 L900,280"/>
+      <path d="M720,450 L820,320 L840,200"/>
+      <path d="M720,450 L620,290 L580,180"/>
+      <path d="M720,450 L550,350 L400,310"/>
+      <path d="M720,450 L580,550 L480,640 L420,760"/>
+      <path d="M720,450 L820,560 L880,680 L930,820"/>
+      <path d="M720,450 L900,480 L1060,510 L1200,490"/>
+      <path d="M720,450 L1000,380 L1200,320 L1440,300"/>
+      <!-- Secondary micro-cracks -->
+      <path d="M820,320 L860,300 L890,290" stroke-width="1" opacity="0.6"/>
+      <path d="M620,290 L600,250 L610,220" stroke-width="1" opacity="0.6"/>
+      <path d="M550,350 L510,390 L460,400" stroke-width="1" opacity="0.6"/>
+      <path d="M580,550 L560,600 L530,620" stroke-width="1" opacity="0.6"/>
+      <path d="M820,560 L870,600 L860,640" stroke-width="1" opacity="0.6"/>
+    </g>
+    <!-- Glass shatter chunks -->
+    <g id="shards" opacity="0">
+      <polygon points="720,450 820,320 720,310" fill="rgba(255,255,255,0.08)" stroke="#ff6600" stroke-width="1"/>
+      <polygon points="720,450 620,290 720,310" fill="rgba(255,255,255,0.06)" stroke="#ff6600" stroke-width="1"/>
+      <polygon points="720,450 550,350 620,450" fill="rgba(255,255,255,0.05)" stroke="#ff6600" stroke-width="1"/>
+      <polygon points="720,450 580,550 700,540" fill="rgba(255,255,255,0.07)" stroke="#ff6600" stroke-width="1"/>
+      <polygon points="720,450 900,480 840,560" fill="rgba(255,255,255,0.05)" stroke="#ff6600" stroke-width="1"/>
+    </g>
+    <!-- Concentric shatter rings -->
+    <circle cx="720" cy="450" r="40" stroke="rgba(255,100,0,0.6)" stroke-width="1" fill="none" stroke-dasharray="5 3" id="ring-a" opacity="0"/>
+    <circle cx="720" cy="450" r="80" stroke="rgba(255,100,0,0.4)" stroke-width="1" fill="none" stroke-dasharray="8 4" id="ring-b" opacity="0"/>
+    <circle cx="720" cy="450" r="140" stroke="rgba(255,100,0,0.2)" stroke-width="1" fill="none" stroke-dasharray="10 6" id="ring-c" opacity="0"/>
+  </svg>
+</div>
+
+
+<!-- ─────────────────────── SITE ───────────────────────────────────────── -->
+<div id="site" style="opacity:0;">
+
+  <!-- NAVBAR -->
+  <nav id="main-nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon">🎯</div>
+        <div>
+          <div class="nav-logo-text">Shiv <span>Shakti</span></div>
+          <span class="nav-logo-sub">Shooting Academy · Est. Punjab</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#weapons">Weapons</a></li>
+        <li><a href="#coach">Coach</a></li>
+        <li><a href="#programs">Programs</a></li>
+        <li><a href="#location">Location</a></li>
+        <li><a href="#cta" class="nav-cta">Enroll Now</a></li>
+      </ul>
+      <button class="hamburger" onclick="toggleNav()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-ammo-strip"></div>
+    <div class="hero-bg-grid"></div>
+    <div class="hero-bg-radial"></div>
+    <div class="hero-content">
+      <div class="hero-left reveal">
+        <div class="hero-eyebrow">Punjab's Premier Shooting Academy</div>
+        <h1 class="hero-h1">
+          <span class="stroke">Master</span>
+          <span>Your</span>
+          <span class="accent">Aim.</span>
+        </h1>
+        <p class="hero-desc">
+          Train under world-class coaching at Shiv Shakti Shooting Academy. From first-time shooters to competitive athletes — precision is built here, in Pathankot.
+        </p>
+        <div class="hero-btns">
+          <a href="#programs" class="btn-primary-custom">Start Training</a>
+          <a href="#coach" class="btn-ghost-custom">Meet the Coach</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num" data-count="500">0</div>
+            <div class="stat-label">Athletes Trained</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" data-count="15">0</div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" data-count="2">0</div>
+            <div class="stat-label">Weapon Disciplines</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual reveal" style="transition-delay:0.2s">
+        <div class="target-3d-wrap">
+          <canvas id="three-canvas" width="360" height="360"></canvas>
+          <div class="target-badge">🏆 Precision Training</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-inner">
+      <div class="about-text reveal">
+        <div class="section-eyebrow">About The Academy</div>
+        <h2 class="section-title">Built For <span>Champions</span></h2>
+        <p class="section-desc">
+          Shiv Shakti Shooting Academy is a premier shooting sports institution based in Pathankot, Punjab. We are dedicated to developing technically skilled, mentally sharp, and competition-ready shooters in pistol and rifle disciplines.
+        </p>
+        <div class="about-pillars">
+          <div class="pillar-card">
+            <div class="pillar-icon">🎯</div>
+            <div class="pillar-label">Precision Training</div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">🧠</div>
+            <div class="pillar-label">Mental Conditioning</div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">🏆</div>
+            <div class="pillar-label">Competition Prep</div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">🛡️</div>
+            <div class="pillar-label">Safety First</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal" style="transition-delay:0.2s">
+        <div class="academy-img-frame">
+          <div class="academy-img-inner">
+            <svg class="academy-emblem" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="70" cy="70" r="68" stroke="#c9a84c" stroke-width="2" fill="none" stroke-dasharray="6 3"/>
+              <circle cx="70" cy="70" r="55" stroke="#c9a84c" stroke-width="1" fill="none" opacity="0.4"/>
+              <circle cx="70" cy="70" r="40" stroke="#c9a84c" stroke-width="1" fill="none" opacity="0.3"/>
+              <circle cx="70" cy="70" r="26" stroke="#c9a84c" stroke-width="1" fill="none" opacity="0.4"/>
+              <circle cx="70" cy="70" r="12" fill="#c9a84c" opacity="0.9"/>
+              <circle cx="70" cy="70" r="6" fill="#fff"/>
+              <line x1="70" y1="2" x2="70" y2="40" stroke="#c9a84c" stroke-width="1.5"/>
+              <line x1="70" y1="100" x2="70" y2="138" stroke="#c9a84c" stroke-width="1.5"/>
+              <line x1="2" y1="70" x2="40" y2="70" stroke="#c9a84c" stroke-width="1.5"/>
+              <line x1="100" y1="70" x2="138" y2="70" stroke="#c9a84c" stroke-width="1.5"/>
+              <text x="70" y="126" text-anchor="middle" font-family="'Barlow Condensed'" font-size="9" fill="#c9a84c" letter-spacing="2" font-weight="700">PATHANKOT · PUNJAB</text>
+            </svg>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;color:#fff;letter-spacing:0.1em;text-align:center;text-transform:uppercase;">
+              SHIV <span style="color:#c9a84c;">SHAKTI</span><br>
+              <span style="font-size:12px;font-weight:400;color:rgba(255,255,255,0.4);letter-spacing:0.3em;">SHOOTING ACADEMY</span>
+            </div>
+          </div>
+          <div class="img-caption">Est. Pathankot, Punjab 145001</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEAPONS -->
+  <section id="weapons">
+    <div class="weapons-inner">
+      <div class="weapons-header reveal">
+        <div class="section-eyebrow" style="justify-content:center;">Disciplines</div>
+        <h2 class="section-title" style="color:#fff;">Our <span>Weapons</span></h2>
+        <p class="section-desc">Train with two premier shooting disciplines under expert supervision in a fully equipped, safety-compliant range.</p>
+      </div>
+      <div class="weapons-grid">
+        <div class="weapon-card reveal">
+          <div class="weapon-num">DISCIPLINE / 01</div>
+          <div class="weapon-icon-wrap">🔫</div>
+          <div class="weapon-name">Pistol</div>
+          <p class="weapon-desc">Master the art of precision handgun shooting. Our pistol training covers stance, grip, breath control, trigger discipline, and competition-format drills from 10m to 25m.</p>
+          <div class="weapon-specs">
+            <span class="spec-tag">10m Air Pistol</span>
+            <span class="spec-tag">25m Rapid Fire</span>
+            <span class="spec-tag">Prone / Standing</span>
+            <span class="spec-tag">ISSF Standard</span>
+          </div>
+        </div>
+        <div class="weapon-card reveal" style="transition-delay:0.15s">
+          <div class="weapon-num">DISCIPLINE / 02</div>
+          <div class="weapon-icon-wrap">🎯</div>
+          <div class="weapon-name">Rifle</div>
+          <p class="weapon-desc">Develop unmatched accuracy with long-barrel precision. Our rifle program covers 10m, 25m, and 50m distances including free rifle, air rifle, and prone disciplines.</p>
+          <div class="weapon-specs">
+            <span class="spec-tag">10m Air Rifle</span>
+            <span class="spec-tag">50m Free Rifle</span>
+            <span class="spec-tag">3-Position</span>
+            <span class="spec-tag">ISSF Standard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COACH -->
+  <section id="coach">
+    <div class="coach-inner reveal">
+      <div class="section-eyebrow" style="margin-bottom:40px">Head Coach</div>
+      <div class="coach-card">
+        <div class="coach-left">
+          <div class="coach-avatar">🎖️</div>
+          <div class="coach-name">Jasveer Singh</div>
+          <div class="coach-title">Chief Weapons Coach</div>
+          <div class="coach-title" style="margin-top:4px;opacity:0.6;">Pistol & Rifle</div>
+        </div>
+        <div class="coach-right">
+          <div class="section-eyebrow" style="color:rgba(201,168,76,0.7)">Lead Instructor</div>
+          <h2 class="section-title" style="color:#fff;">Coach <span>Jasveer</span><br>Singh</h2>
+          <p class="coach-bio">
+            Coach Jasveer Singh brings extensive expertise in pistol and rifle disciplines to Shiv Shakti Shooting Academy. With years of competitive shooting and coaching experience in Punjab, he has shaped numerous athletes into state-level and national competitors. His coaching philosophy is rooted in technical precision, mental resilience, and respect for the sport's highest safety standards.
+          </p>
+          <div class="coach-credentials">
+            <div class="cred-item">
+              <div class="cred-num">15+</div>
+              <div class="cred-label">Years Coaching</div>
+            </div>
+            <div class="cred-item">
+              <div class="cred-num">500+</div>
+              <div class="cred-label">Athletes Trained</div>
+            </div>
+            <div class="cred-item">
+              <div class="cred-num">2</div>
+              <div class="cred-label">Disciplines</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section id="programs">
+    <div class="programs-inner">
+      <div class="programs-header reveal">
+        <div class="section-eyebrow" style="justify-content:center">Training Programs</div>
+        <h2 class="section-title">Choose Your <span>Track</span></h2>
+        <p class="section-desc">Structured programs for every level — from beginners taking their first shot to athletes competing at state level.</p>
+      </div>
+      <div class="programs-grid">
+        <div class="program-card reveal">
+          <span class="prog-icon">🌱</span>
+          <div class="prog-name">Beginner</div>
+          <p class="prog-desc">Foundational program covering safety, posture, grip, and first shots. Perfect for those brand new to shooting sports.</p>
+          <ul class="prog-features">
+            <li>Safety & Range Etiquette</li>
+            <li>Stance & Grip Basics</li>
+            <li>Breath & Trigger Control</li>
+            <li>10m Target Practice</li>
+          </ul>
+        </div>
+        <div class="program-card featured reveal" style="transition-delay:0.1s">
+          <span class="prog-icon">⚡</span>
+          <div class="prog-name">Intermediate</div>
+          <p class="prog-desc">Deepen your technical skill and start competing in formats. Ideal for athletes with basic familiarity ready to level up.</p>
+          <ul class="prog-features">
+            <li>Advanced Technique Drills</li>
+            <li>Multi-Distance Training</li>
+            <li>Competition Format Practice</li>
+            <li>Mental Focus Training</li>
+          </ul>
+        </div>
+        <div class="program-card reveal" style="transition-delay:0.2s">
+          <span class="prog-icon">🏆</span>
+          <div class="prog-name">Elite / Pro</div>
+          <p class="prog-desc">For competitive athletes targeting state, national, and ISSF-standard tournaments. Intensive, personalized coaching.</p>
+          <ul class="prog-features">
+            <li>1-on-1 Coach Sessions</li>
+            <li>Tournament Preparation</li>
+            <li>Video Analysis & Review</li>
+            <li>Performance Benchmarking</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section id="location">
+    <div class="location-inner">
+      <div class="location-header reveal">
+        <div class="section-eyebrow" style="justify-content:center">Find Us</div>
+        <h2 class="section-title">Our <span>Location</span></h2>
+      </div>
+      <div class="location-grid">
+        <div class="location-info reveal">
+          <div class="info-block">
+            <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div>
+              <div class="info-label">Address</div>
+              <div class="info-value">Shivshakti Shooting Sports Academy, near Goshala Circular Road, Rara, Anand Pur, Pathankot, Punjab 145001</div>
+            </div>
+          </div>
+          <div class="info-block">
+            <div class="info-icon"><i class="fas fa-crosshairs"></i></div>
+            <div>
+              <div class="info-label">Academy</div>
+              <div class="info-value">Shiv Shakti Shooting Academy</div>
+            </div>
+          </div>
+          <div class="info-block">
+            <div class="info-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
+              <div class="info-label">Head Coach</div>
+              <div class="info-value">Jasveer Singh — Pistol & Rifle</div>
+            </div>
+          </div>
+          <div class="info-block">
+            <div class="info-icon"><i class="fas fa-clock"></i></div>
+            <div>
+              <div class="info-label">Range Hours</div>
+              <div class="info-value">Mon – Sat: 6:00 AM – 8:00 PM<br>Sunday: 7:00 AM – 2:00 PM</div>
+            </div>
+          </div>
+          <a href="https://maps.google.com/?q=Shivshakti+Shooting+Sports+Academy+Pathankot+Punjab" target="_blank" class="btn-primary-custom" style="display:inline-block;margin-top:8px;">
+            <i class="fas fa-directions me-2"></i> Get Directions
+          </a>
+        </div>
+        <div class="map-wrap reveal" style="transition-delay:0.2s">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3397.2!2d75.6292!3d32.2742!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391c4077b61f5555%3A0x1234567890abcdef!2sShivshakti%20Shooting%20Sports%20Academy!5e0!3m2!1sen!2sin!4v1688000000000!5m2!1sen!2sin"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="cta-inner">
+      <div class="cta-text reveal">
+        <div class="cta-headline">Ready to Pull<br>the Trigger?</div>
+        <p class="cta-sub">Join Punjab's most focused shooting academy. Limited seats per batch.</p>
+      </div>
+      <a href="#location" class="cta-btn reveal" style="transition-delay:0.2s">
+        Enroll at Shiv Shakti →
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo-text">Shiv <span>Shakti</span> Academy</div>
+          <div class="footer-tagline">PRECISION · DISCIPLINE · EXCELLENCE</div>
+          <p style="font-size:13px;max-width:280px;line-height:1.7;">
+            Pathankot's premier shooting sports academy, training the next generation of Punjab's finest marksmen.
+          </p>
+        </div>
+        <div>
+          <div class="footer-col-title">Quick Links</div>
+          <ul class="footer-links">
+            <li><a href="#about">About Academy</a></li>
+            <li><a href="#weapons">Weapons</a></li>
+            <li><a href="#coach">Coach Jasveer</a></li>
+            <li><a href="#programs">Programs</a></li>
+            <li><a href="#location">Location</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Disciplines</div>
+          <ul class="footer-links">
+            <li><a href="#weapons">Air Pistol</a></li>
+            <li><a href="#weapons">Rapid Fire Pistol</a></li>
+            <li><a href="#weapons">Air Rifle</a></li>
+            <li><a href="#weapons">Free Rifle</a></li>
+            <li><a href="#weapons">3-Position Rifle</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2024 Shiv Shakti Shooting Academy, Pathankot, Punjab 145001</div>
+        <div class="footer-legal">Coach: Jasveer Singh · All Rights Reserved</div>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /site -->
+
+<!-- ─── SCRIPTS ────────────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- anime.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+<script>
+// ─── LOADER LOGIC ────────────────────────────────────────────────────────────
+
+const loaderEl    = document.getElementById('loader');
+const loaderBar   = document.getElementById('loader-bar');
+const loaderPct   = document.getElementById('loader-pct');
+const muzzleFlash = document.getElementById('muzzle-flash');
+const crackOver   = document.getElementById('crack-overlay');
+const shatterBg   = document.getElementById('shatter-bg');
+const siteEl      = document.getElementById('site');
+const crosshairEl = document.getElementById('crosshair');
+
+// Crosshair follows mouse on loader
+let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+document.addEventListener('mousemove', e => {
+  if (loaderEl.style.display !== 'none') {
+    mx = e.clientX; my = e.clientY;
+    crosshairEl.style.left = mx + 'px';
+    crosshairEl.style.top  = my + 'px';
+  }
+});
+
+// Auto-drift crosshair on mobile / no mouse
+let driftAngle = 0;
+function driftCrosshair() {
+  if (document.hidden) return;
+  driftAngle += 0.012;
+  const cx = window.innerWidth / 2 + Math.sin(driftAngle * 1.3) * 120;
+  const cy = window.innerHeight / 2 + Math.cos(driftAngle) * 80;
+  crosshairEl.style.left = cx + 'px';
+  crosshairEl.style.top  = cy + 'px';
+}
+
+let drift = setInterval(driftCrosshair, 16);
+document.addEventListener('mousemove', () => { clearInterval(drift); });
+
+// ── Particle canvas (sparks & tracers) ──────────────────────────────────────
+const canvas = document.getElementById('loader-canvas');
+const ctx    = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const particles = [];
+
+function spawnParticle(type) {
+  if (type === 'spark') {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 3;
+    particles.push({
+      type: 'spark',
+      x: canvas.width / 2 + (Math.random() - 0.5) * 40,
+      y: canvas.height / 2 + (Math.random() - 0.5) * 40,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      decay: 0.02 + Math.random() * 0.03,
+      size: 1.5 + Math.random() * 3,
+      color: Math.random() > 0.5 ? '#c9a84c' : '#ff6600'
+    });
+  } else if (type === 'tracer') {
+    const startY = Math.random() * canvas.height;
+    particles.push({
+      type: 'tracer',
+      x: canvas.width + 10,
+      y: startY,
+      vx: -(8 + Math.random() * 8),
+      vy: (Math.random() - 0.5) * 2,
+      life: 1,
+      decay: 0.04 + Math.random() * 0.04,
+      size: 2,
+      length: 40 + Math.random() * 80,
+      color: Math.random() > 0.5 ? 'rgba(201,168,76,' : 'rgba(255,100,0,'
+    });
+  }
+}
+
+function updateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw subtle vignette
+  const vg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.7);
+  vg.addColorStop(0, 'transparent');
+  vg.addColorStop(1, 'rgba(0,0,0,0.7)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.decay;
+
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+    ctx.save();
+    ctx.globalAlpha = p.life;
+
+    if (p.type === 'spark') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+    } else if (p.type === 'tracer') {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.length * p.life, p.y);
+      ctx.strokeStyle = p.color + p.life + ')';
+      ctx.lineWidth = p.size;
+      ctx.shadowColor = p.color + '0.8)';
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// Spawn particles periodically
+setInterval(() => { spawnParticle('spark'); }, 80);
+setInterval(() => { spawnParticle('tracer'); }, 300);
+
+let animFrame;
+function loaderLoop() {
+  updateParticles();
+  animFrame = requestAnimationFrame(loaderLoop);
+}
+loaderLoop();
+
+// ── Progress bar ─────────────────────────────────────────────────────────────
+let progress = 0;
+const progressInterval = setInterval(() => {
+  progress += Math.random() * 3 + 1;
+  if (progress > 100) progress = 100;
+  loaderBar.style.width = progress + '%';
+  loaderPct.textContent = Math.round(progress) + '%';
+  if (progress >= 100) {
+    clearInterval(progressInterval);
+    setTimeout(fireShot, 400);
+  }
+}, 60);
+
+// ── FIRE SHOT SEQUENCE ────────────────────────────────────────────────────────
+function fireShot() {
+  clearInterval(drift);
+  cancelAnimationFrame(animFrame);
+
+  // 1. Move crosshair to center
+  gsap.to(crosshairEl, {
+    left: window.innerWidth / 2,
+    top: window.innerHeight / 2,
+    duration: 0.4,
+    ease: 'power3.inOut',
+    onComplete: () => {
+      // 2. Vibrate / compress crosshair (aiming tension)
+      gsap.to(crosshairEl, {
+        scale: 0.6,
+        duration: 0.15,
+        ease: 'power2.in',
+        onComplete: () => {
+          triggerFire();
+        }
+      });
+    }
+  });
+}
+
+function triggerFire() {
+  // 3. Muzzle flash
+  gsap.timeline()
+    .to(muzzleFlash, { opacity: 1, duration: 0.03 })
+    .to(muzzleFlash, { opacity: 0, duration: 0.12 });
+
+  // 4. Screen white flash + camera shake
+  gsap.to(document.body, { backgroundColor: '#fff', duration: 0.04, yoyo: true, repeat: 1 });
+  gsap.to(loaderEl, {
+    x: (Math.random() - 0.5) * 20,
+    y: (Math.random() - 0.5) * 10,
+    duration: 0.05,
+    yoyo: true,
+    repeat: 5,
+    ease: 'none'
+  });
+
+  // 5. Show cracks via anime.js
+  setTimeout(() => {
+    crackOver.style.opacity = '1';
+    // Animate crack lines drawing
+    anime({
+      targets: '#cracks',
+      opacity: [0, 0.95],
+      duration: 80,
+      easing: 'linear'
+    });
+    anime({
+      targets: '#cracks path',
+      strokeDashoffset: [anime.setDashoffset, 0],
+      duration: 200,
+      delay: anime.stagger(20),
+      easing: 'easeOutExpo'
+    });
+    anime({
+      targets: '#shards',
+      opacity: [0, 0.7],
+      duration: 150,
+      easing: 'linear'
+    });
+    anime({
+      targets: '#ring-a, #ring-b, #ring-c',
+      opacity: [0, 1],
+      scale: [0.3, 1],
+      duration: 250,
+      delay: anime.stagger(60),
+      easing: 'easeOutExpo'
+    });
+
+    // 6. Red shatter bg pulse
+    gsap.to(shatterBg, { opacity: 0.4, duration: 0.1, yoyo: true, repeat: 1 });
+
+    // 7. After crack hold, explode out
+    setTimeout(() => {
+      // Explosion scale out
+      gsap.to(crackOver, {
+        scale: 3,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power3.in'
+      });
+      gsap.to(loaderEl, {
+        opacity: 0,
+        duration: 0.4,
+        delay: 0.15,
+        ease: 'power2.in',
+        onComplete: () => {
+          loaderEl.style.display = 'none';
+          crackOver.style.display = 'none';
+          initSite();
+        }
+      });
+    }, 600);
+  }, 60);
+}
+
+// ── SITE INIT ─────────────────────────────────────────────────────────────────
+function initSite() {
+  gsap.to(siteEl, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+  initThreeJS();
+  initScrollReveal();
+  initCounters();
+}
+
+// ─── THREE.JS ROTATING TARGET ────────────────────────────────────────────────
+function initThreeJS() {
+  const canvas3d = document.getElementById('three-canvas');
+  if (!canvas3d) return;
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+  renderer.setSize(360, 360);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.z = 3.5;
+
+  // Rings
+  const colors = [0xff2200, 0xff6600, 0xffaa00, 0xffdd00, 0xffffff, 0xaaaaaa];
+  const radii  = [1.4, 1.15, 0.9, 0.67, 0.45, 0.24];
+
+  const group = new THREE.Group();
+
+  colors.forEach((col, i) => {
+    const geo  = new THREE.RingGeometry(radii[i] - 0.13, radii[i], 64);
+    const mat  = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(geo, mat);
+    group.add(ring);
+  });
+
+  // Center dot
+  const dotGeo = new THREE.CircleGeometry(0.12, 32);
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0xff2200 });
+  group.add(new THREE.Mesh(dotGeo, dotMat));
+
+  // Crosshair lines
+  const lineMat  = new THREE.LineBasicMaterial({ color: 0xc9a84c, opacity: 0.7, transparent: true });
+  const lineH    = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.6, 0, 0.01), new THREE.Vector3(1.6, 0, 0.01)]);
+  const lineV    = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -1.6, 0.01), new THREE.Vector3(0, 1.6, 0.01)]);
+  group.add(new THREE.Line(lineH, lineMat));
+  group.add(new THREE.Line(lineV, lineMat));
+
+  scene.add(group);
+
+  // Subtle tilt animation
+  let t = 0;
+  function animate3d() {
+    requestAnimationFrame(animate3d);
+    t += 0.015;
+    group.rotation.z = Math.sin(t * 0.4) * 0.08;
+    group.rotation.x = Math.cos(t * 0.3) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate3d();
+}
+
+// ─── SCROLL REVEAL ───────────────────────────────────────────────────────────
+function initScrollReveal() {
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+}
+
+// ─── COUNTERS ────────────────────────────────────────────────────────────────
+function initCounters() {
+  const counters = document.querySelectorAll('[data-count]');
+  const counterObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el     = e.target;
+      const target = parseInt(el.dataset.count);
+      let current  = 0;
+      const step   = target / 60;
+      const id     = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(id); }
+        el.textContent = Math.round(current) + (target >= 100 ? '+' : '');
+      }, 20);
+      counterObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObs.observe(c));
+}
+
+// ─── MOBILE NAV ──────────────────────────────────────────────────────────────
+function toggleNav() {
+  const links = document.querySelector('.nav-links');
+  if (links.style.display === 'flex') {
+    links.style.display = 'none';
+  } else {
+    links.style.cssText = 'display:flex;flex-direction:column;position:fixed;top:70px;left:0;right:0;background:rgba(250,247,242,0.98);padding:20px 24px;gap:16px;border-bottom:1px solid rgba(201,168,76,0.3);z-index:999;';
+  }
+}
+
+// Close mobile nav on link click
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    const links = document.querySelector('.nav-links');
+    if (window.innerWidth < 992) links.style.display = 'none';
+  });
+});
+
+// ─── NAVBAR SCROLL SHADOW ─────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('main-nav');
+  if (window.scrollY > 30) {
+    nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.12)';
+  } else {
+    nav.style.boxShadow = '0 2px 20px rgba(0,0,0,0.08)';
+  }
+});
+</script>
+
+</body>
+</html>
