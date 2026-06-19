@@ -1399,7 +1399,7 @@
         <li><a href="#coach">Coach</a></li>
         <li><a href="#programs">Programs</a></li>
         <li><a href="#location">Location</a></li>
-        <li><a href="#cta" class="nav-cta">Enroll Now</a></li>
+        <li><a href="#" data-enroll-link target="_blank" rel="noopener" class="nav-cta">Enroll Now</a></li>
       </ul>
       <button class="hamburger" onclick="toggleNav()">
         <span></span><span></span><span></span>
@@ -1622,6 +1622,11 @@
           </ul>
         </div>
       </div>
+      <div style="text-align:center;margin-top:50px;" class="reveal">
+        <a href="#" data-enroll-link target="_blank" rel="noopener" class="btn-primary-custom">
+          Enroll for a Program →
+        </a>
+      </div>
     </div>
   </section>
 
@@ -1685,7 +1690,7 @@
         <div class="cta-headline">Ready to Pull<br>the Trigger?</div>
         <p class="cta-sub">Join Punjab's most focused shooting academy. Limited seats per batch.</p>
       </div>
-      <a href="#location" class="cta-btn reveal" style="transition-delay:0.2s">
+      <a href="#" data-enroll-link target="_blank" rel="noopener" class="cta-btn reveal" style="transition-delay:0.2s">
         Enroll at Shiv Shakti →
       </a>
     </div>
@@ -1745,6 +1750,16 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 
 <script>
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔗 SITE CONFIG — Edit this one line to update the Enroll button everywhere
+// ═══════════════════════════════════════════════════════════════════════════
+const ENROLLMENT_FORM_URL = "https://forms.gle/rqVHngkL3cjgR2hF9";
+
+document.querySelectorAll('[data-enroll-link]').forEach(el => {
+  el.href = ENROLLMENT_FORM_URL;
+});
+// ═══════════════════════════════════════════════════════════════════════════
+
 // ─── LOADER LOGIC ────────────────────────────────────────────────────────────
 
 const loaderEl    = document.getElementById('loader');
